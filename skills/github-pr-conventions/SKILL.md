@@ -117,8 +117,12 @@ each building on an unmerged one. A single PR, or work with no known follow-up P
 is not a stack: use the normal flow in "Creating a PR". Do not turn it into a stack
 speculatively.
 
-For a stack, use `gh stack` instead of hand-targeting branches. It tracks the chain locally, cascades rebases, and links
-the PRs into a stack on GitHub. Run `gh stack <command> --help` if unsure.
+For a stack, use `gh stack` instead of hand-targeting branches. It tracks the chain
+locally, cascades rebases, and links the PRs into a stack on GitHub. Run
+`gh stack <command> --help` if unsure.
+
+`gh stack` is a `gh` extension. If `gh stack --help` fails, ask the user to install it
+(`gh extension install github/gh-stack`) rather than stacking by hand.
 
 Start the stack from the base branch, one branch per layer (bottom to top):
 
@@ -141,9 +145,8 @@ gh pr edit <NUMBER> --title "<TITLE>" --body-file <BODY_FILE>   # once per layer
 
 Always pass `--auto`: without it `submit` opens an interactive editor. With `--auto`,
 new PRs are created as drafts. Do not add `--open`, which marks them ready for review,
-unless the user asks. Each layer's diff shows
-only its increment. Note in each description which PR sits below it and must merge
-first.
+unless the user asks. Each layer's diff shows only its increment. Note in each
+description which PR sits below it and must merge first.
 
 Do not use plain `git push`, `git rebase`, or `gh pr create --base <UPSTREAM_BRANCH>`
 for stack branches: they bypass the stack metadata.
@@ -156,6 +159,9 @@ for stack branches: they bypass the stack metadata.
   then `gh stack submit --auto`.
 - **Link PRs you created by other means:** `gh stack link <BRANCH_OR_PR> <BRANCH_OR_PR> ...`
   (bottom to top).
+- **Force-pushes in a stack:** a rebase of a lower layer (`sync`, `rebase`, `modify`)
+  force-pushes every layer above it. For a PR under review, still add new commits
+  rather than amending, and run `sync` only when a layer needs the new upstream changes.
 
 Merging stays the user's call, including `gh stack merge`. After lower PRs merge,
 run `gh stack sync --prune` to rebase the rest onto the new base, and verify with
@@ -213,15 +219,15 @@ If no template exists, use this format:
 
 ### Summary
 
-<overall summary of changes, 3 lines max>
+<overall summary of changes, 3 sentences max>
 
 ### Changes
 
-<concise bullet points describing the most important changes, 2 lines max each>
+<concise bullet points describing the most important changes, 2 sentences max each>
 
 ### Testing
 
-<concise bullet points describing how the changes were tested, 2 lines max each>
+<concise bullet points describing how the changes were tested, 2 sentences max each>
 
 ### Relevant links
 
@@ -242,8 +248,9 @@ template or the default format above). Section names vary by template.
 
 - **Keep the PR description as concise and simple as possible, and high level.**
   Write it with the `technical-writing` skill.
-- **Length limits:** the summary is 3 lines max. Each bullet in "Changes" and
-  "Testing" is 2 lines max.
+- **Length limits:** the summary is 3 sentences max. Each bullet in "Changes" and
+  "Testing" is 2 sentences max. Do not hard-wrap: GitHub renders every newline in a
+  PR body as a line break, so write each paragraph or bullet on one line.
 - **Audience:** the description is read by reviewers who have no access to the
   author's planning context. NEVER include task-tracker-local information — task
   IDs, epic or sprint names, or links pointing at internal planning artifacts. On a
@@ -263,7 +270,8 @@ template or the default format above). Section names vary by template.
   and are green (unit, build, functional — as applicable). Provide detail ONLY for
   newly created integration-testing setups or manual testing procedures.
 - **Reviewers:** by default, create the PR with no reviewers and do not ask the user
-  about them. Pass `--reviewer` only when the user names reviewers.
+  about them. Pass `--reviewer` only when the user names reviewers. Code owners are
+  still requested automatically once the PR is ready for review.
 
 ## Checking PR state before updating
 
