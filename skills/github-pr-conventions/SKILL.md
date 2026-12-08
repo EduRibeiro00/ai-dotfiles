@@ -223,7 +223,7 @@ If no template exists, use this format:
 
 ### Changes
 
-<concise bullet points describing the most important changes, 2 sentences max each>
+- **<Short label.>** <what changed and why, 2 sentences max>
 
 ### Testing
 
@@ -266,6 +266,11 @@ template or the default format above). Section names vary by template.
 - **Changes section:** high-level information only — what changed and why it works.
   Do NOT enumerate low-level details such as emitted metric names or edge cases; the
   diff carries those.
+- **Changes bullets:** open each bullet with a short bold label, ending with a
+  period inside the bold, then a short description. The label names the area
+  touched (**Docs.**, **Saving.**) or states the change in a few words (**Run waits
+  for the inputs.**, **Unsaved edits are guarded.**). The description adds what the
+  label does not; it never restates it.
 - **Testing section:** do NOT enumerate unit test cases. State that tests were run
   and are green (unit, build, functional — as applicable). Provide detail ONLY for
   newly created integration-testing setups or manual testing procedures.
