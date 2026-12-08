@@ -1,6 +1,6 @@
 ---
 name: harden-claude-permissions
-description: Harden Claude Code permissions by adding security deny/ask rules to the user's ~/.claude/settings.json. Adds rules blocking force-push, destructive rm, RCE piping, ssh/scp, AWS destructive ops, and credential reads. Merges with existing settings non-destructively.
+description: Harden Claude Code permissions by adding security deny/ask rules to the user's ~/.claude/settings.json. Adds rules blocking hook bypass, destructive git and rm, RCE piping, ssh/scp, AWS destructive ops, and credential reads. Merges with existing settings non-destructively.
 disable-model-invocation: true
 allowed-tools: Read Bash(ls *) Bash(date *)
 ---
@@ -42,11 +42,6 @@ Apply a security baseline to `~/.claude/settings.json` that adds `deny` and `ask
     ],
 
     "deny": [
-      "Bash(git push --force*)",
-      "Bash(git push -f*)",
-      "Bash(git push --force-with-lease*)",
-      "Bash(git push * --force*)",
-      "Bash(git push * -f)",
       "Bash(git reset --hard*)",
       "Bash(git clean -f*)",
       "Bash(git checkout -- *)",
@@ -96,7 +91,7 @@ Apply a security baseline to `~/.claude/settings.json` that adds `deny` and `ask
 
 | Category | Rules | Threat |
 |----------|-------|--------|
-| Git force operations | `git push --force`, `-f`, `--force-with-lease`, `--no-verify` | Irreversible history destruction |
+| Git hook bypass | `git push --no-verify`, `git commit --no-verify` | Skipping repo safety checks |
 | Git destructive | `git reset --hard`, `git clean -f`, `git checkout --`, `git branch -D` | Uncommitted work loss |
 | Filesystem destruction | `rm -rf /`, `rm -rf ~`, `rm -rf .` | Catastrophic file deletion |
 | Remote code execution | `curl|bash`, `curl|sh`, `wget|bash`, `wget|sh` | Arbitrary attacker code execution |
